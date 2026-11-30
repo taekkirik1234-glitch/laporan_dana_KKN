@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060b16">
+<title>Kas KKN</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #060b16; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #warn { display: none; position: fixed; inset: 0; align-items: center; justify-content: center; padding: 24px;
+    box-sizing: border-box; text-align: center; color: #e2e8f0; font: 14px/1.5 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<iframe id="app" allow="clipboard-write" referrerpolicy="no-referrer"></iframe>
+<div id="warn">URL Web App belum diisi.<br>Buka file ini, lalu ganti nilai BASE dengan URL Web App Kas KKN (berakhiran /exec).</div>
+
+<script>
+  // ⚠️ GANTI dengan URL Web App Kas KKN kamu (Deploy → Manage deployments → Web app URL, berakhiran /exec)
+  var BASE = 'https://script.google.com/macros/s/AKfycbxp5EUzOGZk_XFzmUPdsYXuqldGc95UpSZwpIF137McWnuCS0UzJjZIkxxYKjFA_VJX/exec';
+
+  var f = document.getElementById('app');
+
+  if (BASE.indexOf('GANTI') === 0) {
+    document.getElementById('warn').style.display = 'flex';
+    f.style.display = 'none';
+  } else {
+    f.src = BASE + '?page=dashboard';
+  }
+
+  window.addEventListener('message', function(e) {
+    var d = e.data || {};
+
+    // cetak: hanya diteruskan jika berjalan di APK (ada jembatan Android)
+    if (typeof d.print === 'string') {
+      if (window.Android && typeof Android.printHtml === 'function') {
+        if (e.source) e.source.postMessage({ ack: true }, '*');
+        Android.printHtml(d.print, d.judul || 'Rekap', false);
+      } else if (window.Android && typeof Android.cetakHtml === 'function') {
+        if (e.source) e.source.postMessage({ ack: true }, '*');
+        Android.cetakHtml(d.print, d.judul || 'Rekap');
+      }
+      return;
+    }
+
+    // balas konfirmasi supaya halaman tahu pesannya diterima
+    if (d.reload || typeof d.page === 'string') {
+      if (e.source) e.source.postMessage({ ack: true }, '*');
+    }
+
+    if (d.reload) {
+      var s = f.src;
+      f.src = 'about:blank';
+      setTimeout(function() { f.src = s; }, 50);
+    } else if (typeof d.page === 'string') {
+      f.src = BASE + '?page=' + d.page;
+    }
+  });
+</script>
+</body>
+</html>
